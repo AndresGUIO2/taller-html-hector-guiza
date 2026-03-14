@@ -1,0 +1,203 @@
+:root {
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --primary: #3b82f6;
+    --secondary: #fbbf24;
+    --accent: #ef4444;
+    --text-white: #f8fafc;
+    --text-gray: #94a3b8;
+    --glass: rgba(255, 255, 255, 0.05);
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header Rebranding */
+header {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, var(--bg-dark) 100%);
+    padding: 3rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--glass);
+}
+
+header h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -2px;
+    background: linear-gradient(to right, #3b82f6, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+}
+
+.search-container input {
+    background: var(--bg-card);
+    border: 1px solid var(--glass);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    width: 100%;
+    max-width: 500px;
+    font-size: 1rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+.search-container input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+}
+
+#search-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    margin-left: -60px; /* Overlap input slightly for cleaner look */
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+    z-index: 10;
+}
+
+#search-btn:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 15px var(--primary);
+}
+
+/* User Profile */
+#player-profile-bar {
+    position: fixed;
+    top: 1rem;
+    left: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--glass);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass);
+    z-index: 200;
+}
+
+#player-profile-bar img { width: 35px; border-radius: 50%; }
+
+/* Sidebar */
+#team-sidebar {
+    width: 320px;
+    background-color: var(--bg-card);
+    height: 100vh;
+    position: fixed;
+    right: 0; top: 0;
+    padding: 2.5rem;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+    border-left: 1px solid var(--glass);
+    z-index: 100;
+}
+
+.team-slot {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass);
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Pokemon Cards */
+.grid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.poke-card {
+    background: var(--bg-card);
+    border: 1px solid var(--glass);
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.poke-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--primary);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.poke-card img { width: 150px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3)); }
+
+.btn-add-team {
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    padding: 0.8rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    transition: 0.3s;
+}
+
+.btn-add-team:hover { filter: brightness(1.2); }
+
+/* Tournament Screen */
+#tournament-screen { padding: 4rem 2rem; }
+.bracket-container {
+    background: var(--bg-card);
+    padding: 3rem;
+    border-radius: 30px;
+    border: 1px solid var(--glass);
+}
+
+/* Battle Arena */
+.arena {
+    padding: 4rem;
+    background: linear-gradient(0deg, var(--bg-dark) 0%, #1e1b4b 100%);
+    border-radius: 40px;
+    border: 1px solid var(--glass);
+}
+
+.hp-bar { height: 12px; background: #000; overflow: hidden; border: 1px solid #333; }
+.hp-fill { background: linear-gradient(90deg, #10b981, #34d399); }
+
+.move-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    transition: 0.2s;
+}
+
+.move-btn:hover { background: var(--primary); border-color: transparent; }
+
+/* Pagination */
+.pagination-bar { margin: 4rem 0; gap: 3rem; }
+.btn-nav { background: var(--bg-card); border: 1px solid var(--glass); color: var(--primary); }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--bg-card); border-radius: 10px; }
+
+.container { margin-right: 320px; }
+.hidden { display: none; }
