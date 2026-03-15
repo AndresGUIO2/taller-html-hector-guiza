@@ -1,0 +1,41 @@
+/**
+ * Module for tournament participant management (16 trainers).
+ */
+const PokeTournament = (function() {
+    let participants = [];
+    const rounds = ["Round of 16", "Quarter-finals", "Semi-finals", "Grand Final"];
+
+    /**
+     * Generates 15 random opponents plus the player.
+     */
+    async function initTournament(playerProfile, playerTeam) {
+        const player = {
+            name: playerProfile.name,
+            team: playerTeam,
+            isPlayer: true,
+            status: 'active'
+        };
+
+        const trainerNames = ["Blue", "Red", "Lance", "Cynthia", "Steven", "Iris", "Alder", "Diantha", "Leon", "Geeta", "Ash", "Gary", "Misty", "Brock", "Erika"];
+        
+        const trainerPromises = trainerNames.map(async (name) => {
+            const teamIds = Array.from({length: 6}, () => Math.floor(Math.random() * 151) + 1);
+            const team = await Promise.all(teamIds.map(id => PokemonAPI.fetchDetails(id)));
+            return { name, team, isPlayer: false, status: 'active' };
+        });
+
+        const competitors = await Promise.all(trainerPromises);
+        participants = [player, ...competitors].sort(() => 0.5 - Math.random());
+        return participants;
+    }
+
+    function getBracket() {
+        return participants;
+    }
+
+    return {
+        initTournament,
+        getBracket,
+        rounds
+    };
+})();
