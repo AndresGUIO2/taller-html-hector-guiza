@@ -41,14 +41,22 @@ header h1 {
     margin-bottom: 1.5rem;
 }
 
+.search-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
 .search-container input {
     background: var(--bg-card);
     border: 1px solid var(--glass);
     color: white;
     padding: 1rem 2rem;
     border-radius: 50px;
-    width: 100%;
-    max-width: 500px;
+    flex-grow: 1;
     font-size: 1rem;
     outline: none;
     transition: 0.3s;
@@ -65,12 +73,10 @@ header h1 {
     border: none;
     padding: 1rem 2rem;
     border-radius: 50px;
-    margin-left: -60px; /* Overlap input slightly for cleaner look */
     font-weight: bold;
     cursor: pointer;
     transition: 0.3s;
-    position: relative;
-    z-index: 10;
+    white-space: nowrap;
 }
 
 #search-btn:hover {
@@ -107,6 +113,36 @@ header h1 {
     box-shadow: -10px 0 30px rgba(0,0,0,0.5);
     border-left: 1px solid var(--glass);
     z-index: 100;
+    display: flex;
+    flex-direction: column;
+}
+
+#start-tournament-btn {
+    margin-top: auto;
+    background: linear-gradient(135deg, var(--secondary) 0%, #d97706 100%);
+    color: #000;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 1.2rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+#start-tournament-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(251, 191, 36, 0.4);
+    filter: brightness(1.1);
+}
+
+#start-tournament-btn:disabled {
+    background: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.5;
 }
 
 .team-slot {
@@ -191,8 +227,45 @@ header h1 {
 .move-btn:hover { background: var(--primary); border-color: transparent; }
 
 /* Pagination */
-.pagination-bar { margin: 4rem 0; gap: 3rem; }
-.btn-nav { background: var(--bg-card); border: 1px solid var(--glass); color: var(--primary); }
+.pagination-bar { 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 4rem 0;
+    padding: 2rem;
+    width: 100%;
+}
+
+.btn-nav { 
+    background: var(--bg-card); 
+    border: 1px solid var(--glass); 
+    color: var(--text-white); 
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-nav:hover:not(:disabled) {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.btn-nav:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+#page-num {
+    background: var(--glass);
+    padding: 0.6rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    color: var(--primary);
+}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar { width: 8px; }

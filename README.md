@@ -1,36 +1,33 @@
-# PokéShowdown: Grand Tournament
+# PokéTournament
 
-Una aplicación web interactiva que simula un torneo Pokémon profesional de 16 participantes, con combates tácticos por turnos y gestión de equipos.
+A professional Pokémon tournament application built using Vanilla JavaScript and PokéAPI.
 
-## Objetivo
-Proyecto desarrollado para el **Taller Evaluativo 1** de **Ingeniería Web**. El sistema integra la PokéAPI para ofrecer una experiencia de juego profunda, centrada en la modularidad y el diseño UI/UX premium.
+## Overview
+This project, developed for the **Web Engineering Workshop 1**, simulates a high-stakes Pokémon tournament bracket (16 trainers) with turn-based combat mechanics.
 
-## Características Avanzadas
-- **Sistema de Torneo**: Bracket de eliminación directa con 16 entrenadores (Octavos, Cuartos, Semis y Final).
-- **Combate por Turnos**: Cada Pokémon cuenta con 4 movimientos reales. El jugador debe seleccionar el ataque para reducir los HP del oponente.
-- **Team Builder**: Interfaz lateral para gestionar un equipo de hasta 6 Pokémon. No puedes iniciar el torneo sin un equipo completo.
-- **Creador de Perfil**: Modal interactivo para personalizar tu nombre de entrenador.
-- **Arquitectura Robusta**: Código dividido en módulos (`api.js`, `ui.js`, `tournament.js`, `app.js`) para facilitar el mantenimiento.
+## Key Features
+- **Tournament Engine**: 16-participant single-elimination bracket (Round of 16 through Grand Final).
+- **Tactical Combat**: Turn-based battle system where each Pokémon has 4 unique moves.
+- **Team Management**: Interactive sidebar to build and manage a team of 6 Pokémon.
+- **Dynamic Search & Pagination**: Effortlessly browse through the entire Pokédex.
+- **Profile Customization**: Local profile creation with name and avatar selection.
+- **Performance Optimized**: Lazy-loading of move details to ensure smooth navigation.
 
-## Estructura
+## Project Structure
 ```text
 IngWeb01/
 ├── css/
-│   └── styles.css      # Estilos premium y responsive
+│   └── styles.css      # Premium dark-theme styling
 ├── js/
-│   ├── api.js          # Consumo de PokéAPI (Pokémon + Movimientos)
-│   ├── ui.js           # Renderizado de Brackets, Arena y Sidebar
-│   ├── tournament.js   # Lógica de emparejamientos y participantes
-│   └── app.js          # Motor del juego y orquestación
-└── index.html          # Estructura principal
+│   ├── api.js          # PokéAPI integration and data fetching
+│   ├── ui.js           # UI rendering and DOM management
+│   ├── tournament.js   # Tournament and participant logic
+│   └── app.js          # Main game loop and orchestration
+└── index.html          # Application structure
 ```
 
-## Instrucciones de Uso
-1. Abre `index.html`.
-2. Crea tu perfil de entrenador.
-3. Busca y añade 6 Pokémon a tu equipo usando el buscador superior.
-4. Haz clic en **"Iniciar Torneo"** en el sidebar.
-5. ¡Lucha hasta llegar a la gran final!
+## How to Run
+Simply open `index.html` in any modern web browser. 
 
-## Autor
+## Author
 - **Hector Güiza** - [andres.guiza@udea.edu.co]

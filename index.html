@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,58 +8,58 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Perfil de Entrenador (Siempre arriba) -->
+    <!-- Trainer Profile (Always on top) -->
     <div id="player-profile-bar"></div>
 
     <header id="main-header">
         <div class="header-content">
             <h1>PokeTournament</h1>
             <div class="search-container">
-                <input type="text" id="poke-search" placeholder="Busca Pokémon para tu equipo...">
-                <button id="search-btn">Buscar</button>
+                <input type="text" id="poke-search" placeholder="Search Pokémon for your team...">
+                <button id="search-btn">Search</button>
             </div>
         </div>
     </header>
 
-    <!-- Sidebar de Equipo (Max 6) -->
+    <!-- Team Sidebar (Max 6) -->
     <aside id="team-sidebar">
-        <h2>Mi Equipo (<span id="team-count">0</span>/6)</h2>
+        <h2>My Team (<span id="team-count">0</span>/6)</h2>
         <div id="team-slots"></div>
-        <button id="start-tournament-btn" disabled>Iniciar Torneo</button>
+        <button id="start-tournament-btn" disabled>Start Tournament</button>
     </aside>
 
     <main class="container">
-        <!-- Pantalla de Selección/Búsqueda -->
+        <!-- Selection/Search Screen -->
         <section id="selection-screen">
             <div id="poke-list" class="grid-list"></div>
             <div id="pagination-controls" class="pagination-bar">
-                <button id="prev-btn" class="btn-nav">Anterior</button>
-                <span id="page-num">Página 1</span>
-                <button id="next-btn" class="btn-nav">Siguiente</button>
+                <button id="prev-btn" class="btn-nav">Previous</button>
+                <span id="page-num">Page 1</span>
+                <button id="next-btn" class="btn-nav">Next</button>
             </div>
         </section>
 
-        <!-- Pantalla de Torneo (Bracket) -->
+        <!-- Tournament Screen (Bracket) -->
         <section id="tournament-screen" class="hidden">
             <div class="bracket-container" id="bracket-view"></div>
         </section>
 
-        <!-- Pantalla de Batalla Avanzada -->
+        <!-- Advanced Battle Arena -->
         <section id="battle-arena" class="arena hidden">
-            <!-- Se llenará dinámicamente -->
+            <!-- Dynamically filled -->
         </section>
     </main>
 
-    <!-- Modal de Creación de Perfil -->
+    <!-- Profile Creation Modal -->
     <div id="profile-modal" class="modal">
         <div class="modal-content">
-            <h2>Crea tu Perfil de Entrenador</h2>
-            <input type="text" id="trainer-name-input" placeholder="Nombre del Entrenador">
+            <h2>Create Your Trainer Profile</h2>
+            <input type="text" id="trainer-name-input" placeholder="Trainer Name">
             <div class="avatar-selection">
-                <p>Elige tu Avatar:</p>
+                <p>Choose Your Avatar:</p>
                 <div class="avatar-grid" id="avatar-options"></div>
             </div>
-            <button id="save-profile-btn">Comenzar Aventura</button>
+            <button id="save-profile-btn">Start Adventure</button>
         </div>
     </div>
 
