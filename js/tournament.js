@@ -33,21 +33,33 @@ const PokeTournament = (function() {
         return participants;
     }
 
-    function simulateNPCMatches() {
+    function simulateNPCMatches(currentList) {
         // Simple simulation: first one in pair wins if both are NPCs and active
-        for (let i = 0; i < participants.length; i += 2) {
-            const p1 = participants[i];
-            const p2 = participants[i+1];
+        for (let i = 0; i < currentList.length; i += 2) {
+            const p1 = currentList[i];
+            const p2 = currentList[i+1];
+            if (!p2) continue;
+
             if (!p1.isPlayer && !p2.isPlayer && p1.status === 'active' && p2.status === 'active') {
-                p2.status = 'defeated';
+                // Randomly choose a winner for realism
+                if (Math.random() > 0.5) p2.status = 'defeated';
+                else p1.status = 'defeated';
             }
         }
+    }
+
+    function getRoundName(count) {
+        if (count > 8) return "Round of 16";
+        if (count > 4) return "Quarter-finals";
+        if (count > 2) return "Semi-finals";
+        return "Grand Final";
     }
 
     return {
         initTournament,
         getBracket,
         simulateNPCMatches,
+        getRoundName,
         rounds
     };
 })();

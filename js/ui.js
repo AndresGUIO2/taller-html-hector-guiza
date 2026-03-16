@@ -128,44 +128,49 @@ const PokemonUI = (function() {
     /**
      * Shows the tournament bracket.
      */
-    function renderBracket(participants, actionLabel, onAction) {
+    function renderBracket(participants, actionLabel, onAction, customTitle) {
         const screen = document.getElementById('tournament-screen');
         const view = document.getElementById('bracket-view');
         screen.classList.remove('hidden');
         document.getElementById('selection-screen').classList.add('hidden');
         document.getElementById('battle-arena').classList.add('hidden');
         
-        let bracketHTML = `<h2>Tournament Bracket</h2>`;
+        let title = customTitle || (participants.length > 1 ? "Tournament Matchups" : "Tournament Results");
+        let bracketHTML = `<h2 class="round-title">${title}</h2>`;
         
         if (participants.length === 1) {
              bracketHTML += `
                 <div class="champion-announcement">
-                    <h3>🏆 ${participants[0].name} is the CHAMPION! 🏆</h3>
-                    <button id="tournament-action-btn" class="btn-primary">New Tournament</button>
+                    <img src="${participants[0].team[0].sprites.other['official-artwork'].front_default}" style="width:200px">
+                    <h3>🏆 ${participants[0].name} IS THE CHAMPION! 🏆</h3>
+                    <p>The arena bows before your greatness.</p>
                 </div>
+                <button id="tournament-action-btn" class="btn-primary" style="margin-top:2rem">New Tournament</button>
              `;
         } else {
             bracketHTML += `<div class="bracket-rounds">`;
             for (let i = 0; i < participants.length; i += 2) {
                 const p1 = participants[i];
                 const p2 = participants[i+1];
-                if (!p2) break; // Should not happen in balanced bracket
+                if (!p2) break;
                 
                 bracketHTML += `
                     <div class="match-bracket">
-                        <div class="match-participant ${p1.status}">
-                            ${p1.name} ${p1.status === 'defeated' ? '❌' : ''}
+                        <div class="match-participant ${p1.status} ${p1.isPlayer ? 'player-highlight' : ''}">
+                            <span class="p-name">${p1.name}</span>
+                            <span class="p-status">${p1.status === 'defeated' ? '❌ LOSS' : '✔️ WIN'}</span>
                         </div>
                         <div class="vs-label">VS</div>
-                        <div class="match-participant ${p2.status}">
-                            ${p2.name} ${p2.status === 'defeated' ? '❌' : ''}
+                        <div class="match-participant ${p2.status} ${p2.isPlayer ? 'player-highlight' : ''}">
+                            <span class="p-name">${p2.name}</span>
+                            <span class="p-status">${p2.status === 'defeated' ? '❌ LOSS' : '✔️ WIN'}</span>
                         </div>
                     </div>
                 `;
             }
             bracketHTML += `</div>`;
             if (actionLabel && onAction) {
-                bracketHTML += `<button id="tournament-action-btn" class="btn-primary" style="margin-top:2rem">${actionLabel}</button>`;
+                bracketHTML += `<button id="tournament-action-btn" class="btn-primary" style="margin-top:2.5rem">${actionLabel}</button>`;
             }
         }
         

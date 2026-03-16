@@ -324,21 +324,22 @@ document.addEventListener('DOMContentLoaded', () => {
         currentOpponent.status = 'defeated';
         
         // 1. Simulate NPC results for the rest of the current round
-        PokeTournament.simulateNPCMatches();
+        PokeTournament.simulateNPCMatches(tournamentParticipants);
         
         // 2. Render results showing who won/lost
+        const roundName = PokeTournament.getRoundName(tournamentParticipants.length) + " Results";
         PokemonUI.renderBracket(tournamentParticipants, 'Prepare Next Round', () => {
              // 3. Filter for next round only AFTER seeing results
              tournamentParticipants = tournamentParticipants.filter(p => p.status === 'active');
              
              if (tournamentParticipants.length === 1) {
-                 // Final winner case (renderBracket handles 1 participant)
+                 // Final winner case
                  PokemonUI.renderBracket(tournamentParticipants, 'New Tournament', () => location.reload());
              } else {
                  // Show new pairings
                  PokemonUI.renderBracket(tournamentParticipants, 'Start Next Match', startNextMatch);
              }
-        });
+        }, roundName);
     }
 
     /**

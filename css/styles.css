@@ -443,31 +443,54 @@ header h1 {
     position: relative;
 }
 
-.match-participant.active { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
-.match-participant.defeated { opacity: 0.4; filter: grayscale(1); }
-.match-participant.winner { border-color: var(--secondary); color: var(--secondary); }
+.match-participant.player-highlight {
+    border: 2px solid var(--secondary);
+    box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.1);
+}
+
+.match-participant .p-name {
+    display: block;
+    font-size: 1.1rem;
+}
+
+.match-participant .p-status {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 900;
+    margin-top: 4px;
+}
+
+.match-participant.defeated .p-status { color: var(--accent); }
+.match-participant.active .p-status, 
+.match-participant.winner .p-status { color: #4ade80; }
 
 .match-bracket {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 1rem;
-    background: rgba(0,0,0,0.2);
-    border-radius: 15px;
+    gap: 0.8rem;
+    padding: 1.5rem;
+    background: rgba(0,0,0,0.3);
+    border-radius: 20px;
     border: 1px solid var(--glass);
+    transition: transform 0.3s;
 }
 
-.match-bracket .vs-label {
-    font-size: 0.7rem;
-    font-weight: 900;
-    color: var(--primary);
-    margin: -5px 0;
+.match-bracket:hover {
+    transform: scale(1.02);
+}
+
+.round-title {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    color: var(--secondary);
+    text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
 }
 
 .bracket-rounds {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
     margin-top: 3rem;
 }
 
