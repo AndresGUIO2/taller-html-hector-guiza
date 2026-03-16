@@ -234,16 +234,23 @@ document.addEventListener('DOMContentLoaded', () => {
             logMsg += " A critical hit!";
         }
 
-        // 4. Damage Formula
-        const attackStat = attacker.poke.stats[1].base_stat;
-        const defenseStat = target.poke.stats[2].base_stat;
+        // 4. Damage Formula (Physical vs Special)
+        const isPhysical = move.damage_class.name === 'physical';
+        
+        // Stats indices in PokeAPI: 
+        // 0: HP, 1: Attack, 2: Defense, 3: Special-Attack, 4: Special-Defense, 5: Speed
+        const atkIdx = isPhysical ? 1 : 3;
+        const defIdx = isPhysical ? 2 : 4;
+
+        const attackStat = attacker.poke.stats[atkIdx].base_stat;
+        const defenseStat = target.poke.stats[defIdx].base_stat;
         const basePower = move.power || 40;
         
         const damage = Math.floor((((basePower * attackStat) / defenseStat) / 10 + 2) * multiplier);
         
         target.hp -= damage;
         PokemonUI.updateHP(targetSide, target.hp, target.maxHp);
-        PokemonUI.addLog(`${attacker.poke.name} used ${move.name}.${logMsg} dealt ${damage} damage.`);
+        PokemonUI.addLog(`${attacker.poke.name} used ${move.name}${isCrit ? '!' : '.'}${logMsg} dealt ${damage} damage.`);
     }
 
     async function handleFaint(side) {
