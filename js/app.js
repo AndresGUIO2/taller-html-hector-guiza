@@ -183,10 +183,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadNewPokemon(side, index) {
-        const p = battleState[side].team[index];
-        const pWithMoves = await PokemonAPI.fetchMovesForPokemon(p);
+        let p = battleState[side].team[index];
+        
+        // If it's the player and moves are already selected, don't overwrite them
+        // If it's the opponent (or moves are missing), fetch random ones
+        if (!p.selectedMoves || p.selectedMoves.length === 0) {
+            p = await PokemonAPI.fetchMovesForPokemon(p);
+        }
+
         battleState[side].active = {
-            poke: pWithMoves,
+            poke: p,
             hp: p.stats[0].base_stat * 2,
             maxHp: p.stats[0].base_stat * 2
         };
