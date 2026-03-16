@@ -207,7 +207,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function executeTurn(moveIndex) {
-        if (battleState.turn !== 'player') return;
+        if (battleLocked || battleState.turn !== 'player') return;
+        
+        battleLocked = true;
+        PokemonUI.toggleMoveButtons(true);
 
         // Player Turn
         calculateMoveEffect(moveIndex, 'player', 'opponent');
