@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (storedTeam) {
                 playerTeam = JSON.parse(storedTeam);
-                PokemonUI.renderTeam(playerTeam, removeFromTeam);
+                PokemonUI.renderTeam(playerTeam, removeFromTeam, editMoves);
             }
             
             loadPage(0);
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 pokemon.selectedMoves = selectedMoves;
                 playerTeam.push(pokemon);
                 saveTeam();
-                PokemonUI.renderTeam(playerTeam, removeFromTeam);
+                PokemonUI.renderTeam(playerTeam, removeFromTeam, editMoves);
                 loadPage(0); // Go back to list
             });
         } else {
@@ -101,7 +101,22 @@ document.addEventListener('DOMContentLoaded', () => {
     function removeFromTeam(index) {
         playerTeam.splice(index, 1);
         saveTeam();
-        PokemonUI.renderTeam(playerTeam, removeFromTeam);
+        PokemonUI.renderTeam(playerTeam, removeFromTeam, editMoves);
+    }
+
+    async function editMoves(index) {
+        const pokemon = playerTeam[index];
+        PokemonUI.showMessage(`Fetching moves for ${pokemon.name}...`);
+        
+        const moveUrls = pokemon.moves.map(m => m.move.url);
+        const allMoveDetails = await Promise.all(moveUrls.map(url => PokemonAPI.fetchMove(url)));
+        
+        // Open modal
+        PokemonUI.renderMoveSelection(pokemon, allMoveDetails, (selectedMoves) => {
+            playerTeam[index].selectedMoves = selectedMoves;
+            saveTeam();
+            PokemonUI.renderTeam(playerTeam, removeFromTeam, editMoves);
+        });
     }
 
     function saveTeam() {

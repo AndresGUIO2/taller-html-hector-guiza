@@ -37,7 +37,7 @@ const PokemonUI = (function() {
     /**
      * Updates the team sidebar.
      */
-    function renderTeam(team, onRemove) {
+    function renderTeam(team, onRemove, onEdit) {
         teamSlots.innerHTML = '';
         team.forEach((p, index) => {
             const slot = document.createElement('div');
@@ -50,9 +50,13 @@ const PokemonUI = (function() {
                         ${p.types.map(t => `<span class="type-badge type-${t.type.name}">${t.type.name}</span>`).join('')}
                     </div>
                 </div>
-                <button class="btn-remove" data-index="${index}">&times;</button>
+                <div class="slot-actions">
+                    <button class="btn-remove" data-index="${index}">&times;</button>
+                    <button class="btn-edit-moves" data-index="${index}">📝</button>
+                </div>
             `;
             slot.querySelector('.btn-remove').addEventListener('click', () => onRemove(index));
+            slot.querySelector('.btn-edit-moves').addEventListener('click', () => onEdit(index));
             teamSlots.appendChild(slot);
         });
         teamCount.textContent = team.length;
