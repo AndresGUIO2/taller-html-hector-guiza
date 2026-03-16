@@ -302,6 +302,11 @@ const PokemonUI = (function() {
         toggleMoveModal(true);
     }
 
+    function toggleMoveButtons(disabled) {
+        const buttons = arenaContainer.querySelectorAll('.move-btn');
+        buttons.forEach(btn => btn.disabled = disabled);
+    }
+
     return {
         renderList,
         renderTeam,
@@ -314,6 +319,7 @@ const PokemonUI = (function() {
         addLog,
         renderPagination,
         showMessage,
-        renderProfile
+        renderProfile,
+        toggleMoveButtons
     };
 })();

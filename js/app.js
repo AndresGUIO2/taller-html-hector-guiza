@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOpponent = null;
     let battleState = null;
     let currentOffset = 0;
+    let battleLocked = false;
     const itemsPerPage = 12;
 
     const TYPE_CHART = {
@@ -219,13 +220,18 @@ document.addEventListener('DOMContentLoaded', () => {
         // Opponent Turn
         battleState.turn = 'opponent';
         setTimeout(async () => {
-            const randomIdx = Math.floor(Math.random() * 4);
-            calculateMoveEffect(randomIdx, 'opponent', 'player');
+            const validMoves = battleState.opponent.active.poke.selectedMoves;
+            if (validMoves && validMoves.length > 0) {
+                const randomIdx = Math.floor(Math.random() * validMoves.length);
+                calculateMoveEffect(randomIdx, 'opponent', 'player');
+            }
             
+            battleLocked = false;
             if (battleState.player.active.hp <= 0) {
                 handleFaint('player');
             } else {
                 battleState.turn = 'player';
+                PokemonUI.toggleMoveButtons(false);
             }
         }, 1500);
     }
@@ -234,6 +240,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const attacker = battleState[attackerSide].active;
         const target = battleState[targetSide].active;
         const move = attacker.poke.selectedMoves[moveIndex];
+        
+        if (!move) {
+            console.error(`Missing move at index ${moveIndex} for ${attacker.poke.name}`);
+            PokemonUI.addLog(`${attacker.poke.name} couldn't move!`);
+            return;
+        }
         
         let multiplier = 1;
         let logMsg = "";
