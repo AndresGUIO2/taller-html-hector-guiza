@@ -97,72 +97,109 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        startBattle(playerTeam[0], currentOpponent.team[0]);
+        startBattle();
     }
 
     /**
-     * Turn-based battle engine.
+     * Turn-based battle engine using full teams (6v6).
      */
-    async function startBattle(p1, p2) {
+    async function startBattle() {
+        if (!playerTeam.length || !currentOpponent) return;
+        
         PokemonUI.showMessage('Loading match data...');
         try {
-            // Lazy load moves only when starting a battle
-            const p1WithMoves = await PokemonAPI.fetchMovesForPokemon(p1);
-            const p2WithMoves = await PokemonAPI.fetchMovesForPokemon(p2);
-
             battleState = {
-                player: { poke: p1WithMoves, hp: p1.stats[0].base_stat * 2, maxHp: p1.stats[0].base_stat * 2 },
-                opponent: { poke: p2WithMoves, hp: p2.stats[0].base_stat * 2, maxHp: p2.stats[0].base_stat * 2 },
+                player: { team: playerTeam, currentIndex: 0, active: null },
+                opponent: { team: currentOpponent.team, currentIndex: 0, active: null },
                 turn: 'player'
             };
 
-            PokemonUI.renderTurnBattle(p1WithMoves, p2WithMoves, executeTurn);
-            PokemonUI.updateHP('player', battleState.player.hp, battleState.player.maxHp);
-            PokemonUI.updateHP('opponent', battleState.opponent.hp, battleState.opponent.maxHp);
-            PokemonUI.addLog(`Match started: ${p1.name} vs ${p2.name}`);
+            await loadNewPokemon('player', 0);
+            await loadNewPokemon('opponent', 0);
+
+            renderActiveArena();
+            PokemonUI.addLog(`Match started: ${playerProfile.name} vs ${currentOpponent.name}`);
         } catch (error) {
             console.error('Error starting battle:', error);
             alert('Failed to start match.');
         }
     }
 
+    async function loadNewPokemon(side, index) {
+        const p = battleState[side].team[index];
+        const pWithMoves = await PokemonAPI.fetchMovesForPokemon(p);
+        battleState[side].active = {
+            poke: pWithMoves,
+            hp: p.stats[0].base_stat * 2,
+            maxHp: p.stats[0].base_stat * 2
+        };
+        battleState[side].currentIndex = index;
+    }
+
+    function renderActiveArena() {
+        PokemonUI.renderTurnBattle(battleState.player.active.poke, battleState.opponent.active.poke, executeTurn);
+        PokemonUI.updateHP('player', battleState.player.active.hp, battleState.player.active.maxHp);
+        PokemonUI.updateHP('opponent', battleState.opponent.active.hp, battleState.opponent.active.maxHp);
+    }
+
     async function executeTurn(moveIndex) {
         if (battleState.turn !== 'player') return;
 
         // Player Turn
-        const move = battleState.player.poke.selectedMoves[moveIndex];
+        const move = battleState.player.active.poke.selectedMoves[moveIndex];
         const damage = Math.floor((move.power || 40) / 5);
-        battleState.opponent.hp -= damage;
-        PokemonUI.updateHP('opponent', battleState.opponent.hp, battleState.opponent.maxHp);
-        PokemonUI.addLog(`${battleState.player.poke.name} used ${move.name} and dealt ${damage} damage.`);
+        battleState.opponent.active.hp -= damage;
+        PokemonUI.updateHP('opponent', battleState.opponent.active.hp, battleState.opponent.active.maxHp);
+        PokemonUI.addLog(`${battleState.player.active.poke.name} used ${move.name} and dealt ${damage} damage.`);
 
-        if (battleState.opponent.hp <= 0) {
-            PokemonUI.addLog(`${battleState.opponent.poke.name} has fainted!`);
-            handleVictory();
+        if (battleState.opponent.active.hp <= 0) {
+            handleFaint('opponent');
             return;
         }
 
         // Opponent Turn
         battleState.turn = 'opponent';
-        setTimeout(() => {
-            const opponentMove = battleState.opponent.poke.selectedMoves[Math.floor(Math.random() * 4)];
+        setTimeout(async () => {
+            const opponentMove = battleState.opponent.active.poke.selectedMoves[Math.floor(Math.random() * 4)];
             const opponentDamage = Math.floor((opponentMove.power || 40) / 5);
-            battleState.player.hp -= opponentDamage;
-            PokemonUI.updateHP('player', battleState.player.hp, battleState.player.maxHp);
-            PokemonUI.addLog(`${battleState.opponent.poke.name} used ${opponentMove.name} and dealt ${opponentDamage} damage.`);
+            battleState.player.active.hp -= opponentDamage;
+            PokemonUI.updateHP('player', battleState.player.active.hp, battleState.player.active.maxHp);
+            PokemonUI.addLog(`${battleState.opponent.active.poke.name} used ${opponentMove.name} and dealt ${opponentDamage} damage.`);
             
-            if (battleState.player.hp <= 0) {
-                alert('Match lost! Better luck next time.');
-                location.reload();
+            if (battleState.player.active.hp <= 0) {
+                handleFaint('player');
             } else {
                 battleState.turn = 'player';
             }
         }, 1500);
     }
 
+    async function handleFaint(side) {
+        const faintedName = battleState[side].active.poke.name;
+        PokemonUI.addLog(`${faintedName} has fainted!`);
+        
+        const nextIndex = battleState[side].currentIndex + 1;
+        if (nextIndex < 6) {
+            PokemonUI.addLog(`Waiting for the next participant...`);
+            setTimeout(async () => {
+                PokemonUI.showMessage(`Sending out ${battleState[side].team[nextIndex].name}...`);
+                await loadNewPokemon(side, nextIndex);
+                renderActiveArena();
+                battleState.turn = 'player'; // Reset turn to player for simplicity after any faint
+            }, 2000);
+        } else {
+            if (side === 'opponent') {
+                handleVictory();
+            } else {
+                alert('Tournament over! Your entire team has been defeated.');
+                location.reload();
+            }
+        }
+    }
+
     function handleVictory() {
         currentOpponent.status = 'defeated';
-        alert('Match won! Advancing in the tournament.');
+        alert('Match won! All opponent Pokémon defeated. Advancing...');
         PokemonUI.renderBracket(tournamentParticipants);
         document.getElementById('battle-arena').classList.add('hidden');
         document.getElementById('tournament-screen').classList.remove('hidden');
