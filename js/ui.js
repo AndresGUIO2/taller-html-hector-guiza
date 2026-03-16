@@ -164,22 +164,41 @@ const PokemonUI = (function() {
     function renderPagination(offset, limit, total, onPageChange) {
         const prevBtn = document.getElementById('prev-btn');
         const nextBtn = document.getElementById('next-btn');
-        const pageNum = document.getElementById('page-num');
+        const jumpInput = document.getElementById('jump-input');
+        const totalPagesSpan = document.getElementById('total-pages');
         const paginationBar = document.getElementById('pagination-controls');
 
         const currentPage = Math.floor(offset / limit) + 1;
-        pageNum.textContent = `Page ${currentPage}`;
+        const totalPages = Math.ceil(total / limit);
+
+        jumpInput.value = currentPage;
+        totalPagesSpan.textContent = `/ ${totalPages}`;
 
         prevBtn.disabled = offset === 0;
         nextBtn.disabled = offset + limit >= total;
 
         const newPrev = prevBtn.cloneNode(true);
         const newNext = nextBtn.cloneNode(true);
+        const newJump = jumpInput.cloneNode(true);
+        
         prevBtn.parentNode.replaceChild(newPrev, prevBtn);
         nextBtn.parentNode.replaceChild(newNext, nextBtn);
+        jumpInput.parentNode.replaceChild(newJump, jumpInput);
 
         newPrev.addEventListener('click', () => onPageChange(offset - limit));
         newNext.addEventListener('click', () => onPageChange(offset + limit));
+        
+        const handleJump = () => {
+            let targetPage = parseInt(newJump.value);
+            if (isNaN(targetPage) || targetPage < 1) targetPage = 1;
+            if (targetPage > totalPages) targetPage = totalPages;
+            onPageChange((targetPage - 1) * limit);
+        };
+
+        newJump.addEventListener('change', handleJump);
+        newJump.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleJump();
+        });
         
         paginationBar.style.display = total <= limit ? 'none' : 'flex';
     }

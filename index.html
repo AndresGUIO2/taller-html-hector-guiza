@@ -34,7 +34,11 @@
             <div id="poke-list" class="grid-list"></div>
             <div id="pagination-controls" class="pagination-bar">
                 <button id="prev-btn" class="btn-nav">Previous</button>
-                <span id="page-num">Page 1</span>
+                <div class="page-jump">
+                    <span>Page</span>
+                    <input type="number" id="jump-input" min="1" value="1">
+                    <span id="total-pages">/ ...</span>
+                </div>
                 <button id="next-btn" class="btn-nav">Next</button>
             </div>
         </section>

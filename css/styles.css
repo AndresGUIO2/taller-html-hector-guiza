@@ -259,12 +259,40 @@ header h1 {
     cursor: not-allowed;
 }
 
-#page-num {
+.page-jump {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     background: var(--glass);
-    padding: 0.6rem 1.5rem;
-    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
     font-weight: bold;
+    color: var(--text-white);
+}
+
+#jump-input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--primary);
     color: var(--primary);
+    width: 60px;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 900;
+    outline: none;
+    appearance: none;
+    -moz-appearance: textfield;
+}
+
+#jump-input::-webkit-inner-spin-button,
+#jump-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#total-pages {
+    color: var(--text-gray);
+    font-size: 0.9rem;
 }
 
 /* Custom Scrollbar */

@@ -9,6 +9,7 @@ This project, developed for the **Web Engineering Workshop 1**, simulates a high
 - **Tournament Engine**: 16-participant single-elimination bracket (Round of 16 through Grand Final).
 - **Tactical Combat**: Turn-based battle system where each Pokémon has 4 unique moves.
 - **Team Management**: Interactive sidebar to build and manage a team of 6 Pokémon.
+- **Advanced Page Navigation**: Jump to any page instantly in the Pokédex via direct input.
 - **Dynamic Search & Pagination**: Effortlessly browse through the entire Pokédex.
 - **Profile Customization**: Local profile creation with name and avatar selection.
 - **Performance Optimized**: Lazy-loading of move details to ensure smooth navigation.
