@@ -10,6 +10,27 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOffset = 0;
     const itemsPerPage = 12;
 
+    const TYPE_CHART = {
+        normal: { ghost: 0, rock: 0.5, steel: 0.5 },
+        fire: { fire: 0.5, water: 0.5, grass: 2, ice: 2, bug: 2, rock: 0.5, dragon: 0.5, steel: 2 },
+        water: { fire: 2, water: 0.5, grass: 0.5, ground: 2, rock: 2, dragon: 0.5 },
+        grass: { fire: 0.5, water: 2, grass: 0.5, poison: 0.5, ground: 2, flying: 0.5, bug: 0.5, rock: 2, dragon: 0.5, steel: 0.5 },
+        electric: { water: 2, grass: 0.5, electric: 0.5, ground: 0, flying: 2, dragon: 0.5 },
+        ice: { fire: 0.5, water: 0.5, grass: 2, ice: 0.5, ground: 2, flying: 2, dragon: 2, steel: 0.5 },
+        fighting: { normal: 2, ice: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: 0.5 },
+        poison: { grass: 2, poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, fairy: 2 },
+        ground: { fire: 2, grass: 0.5, electric: 2, poison: 2, flying: 0, bug: 0.5, rock: 2, steel: 2 },
+        flying: { grass: 2, electric: 0.5, fighting: 2, bug: 2, rock: 0.5, steel: 0.5 },
+        psychic: { fighting: 2, poison: 2, psychic: 0.5, dark: 0, steel: 0.5 },
+        bug: { fire: 0.5, grass: 2, fighting: 0.5, poison: 0.5, flying: 0.5, psychic: 2, ghost: 0.5, dark: 2, steel: 0.5, fairy: 0.5 },
+        rock: { fire: 2, ice: 2, fighting: 0.5, ground: 0.5, flying: 2, bug: 2, steel: 0.5 },
+        ghost: { normal: 0, psychic: 2, ghost: 2, dark: 0.5 },
+        dragon: { dragon: 2, steel: 0.5, fairy: 0 },
+        dark: { fighting: 0.5, psychic: 2, ghost: 2, dark: 0.5, fairy: 0.5 },
+        steel: { fire: 0.5, water: 0.5, electric: 0.5, ice: 2, rock: 2, steel: 0.5, fairy: 2 },
+        fairy: { fighting: 2, poison: 0.5, steel: 0.5, fire: 0.5, dragon: 2, dark: 2 }
+    };
+
     // DOM Elements
     const searchInput = document.getElementById('poke-search');
     const searchBtn = document.getElementById('search-btn');
@@ -146,11 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (battleState.turn !== 'player') return;
 
         // Player Turn
-        const move = battleState.player.active.poke.selectedMoves[moveIndex];
-        const damage = Math.floor((move.power || 40) / 5);
-        battleState.opponent.active.hp -= damage;
-        PokemonUI.updateHP('opponent', battleState.opponent.active.hp, battleState.opponent.active.maxHp);
-        PokemonUI.addLog(`${battleState.player.active.poke.name} used ${move.name} and dealt ${damage} damage.`);
+        calculateMoveEffect(moveIndex, 'player', 'opponent');
 
         if (battleState.opponent.active.hp <= 0) {
             handleFaint('opponent');
@@ -160,11 +177,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Opponent Turn
         battleState.turn = 'opponent';
         setTimeout(async () => {
-            const opponentMove = battleState.opponent.active.poke.selectedMoves[Math.floor(Math.random() * 4)];
-            const opponentDamage = Math.floor((opponentMove.power || 40) / 5);
-            battleState.player.active.hp -= opponentDamage;
-            PokemonUI.updateHP('player', battleState.player.active.hp, battleState.player.active.maxHp);
-            PokemonUI.addLog(`${battleState.opponent.active.poke.name} used ${opponentMove.name} and dealt ${opponentDamage} damage.`);
+            const randomIdx = Math.floor(Math.random() * 4);
+            calculateMoveEffect(randomIdx, 'opponent', 'player');
             
             if (battleState.player.active.hp <= 0) {
                 handleFaint('player');
@@ -172,6 +186,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 battleState.turn = 'player';
             }
         }, 1500);
+    }
+
+    function calculateMoveEffect(moveIndex, attackerSide, targetSide) {
+        const attacker = battleState[attackerSide].active;
+        const target = battleState[targetSide].active;
+        const move = attacker.poke.selectedMoves[moveIndex];
+        
+        let multiplier = 1;
+        let logMsg = "";
+
+        // 1. Type Effectiveness
+        const moveType = move.type.name;
+        target.poke.types.forEach(t => {
+            const eff = (TYPE_CHART[moveType] && TYPE_CHART[moveType][t.type.name] !== undefined) 
+                        ? TYPE_CHART[moveType][t.type.name] 
+                        : 1;
+            multiplier *= eff;
+        });
+
+        if (multiplier > 1) logMsg = " It's super effective!";
+        if (multiplier < 1 && multiplier > 0) logMsg = " It's not very effective...";
+        if (multiplier === 0) logMsg = " It has no effect...";
+
+        // 2. STAB
+        const isStab = attacker.poke.types.some(t => t.type.name === moveType);
+        if (isStab) multiplier *= 1.5;
+
+        // 3. Critical Hit
+        const isCrit = Math.random() < 0.0625;
+        if (isCrit) {
+            multiplier *= 1.5;
+            logMsg += " A critical hit!";
+        }
+
+        // 4. Damage Formula
+        const attackStat = attacker.poke.stats[1].base_stat;
+        const defenseStat = target.poke.stats[2].base_stat;
+        const basePower = move.power || 40;
+        
+        const damage = Math.floor((((basePower * attackStat) / defenseStat) / 10 + 2) * multiplier);
+        
+        target.hp -= damage;
+        PokemonUI.updateHP(targetSide, target.hp, target.maxHp);
+        PokemonUI.addLog(`${attacker.poke.name} used ${move.name}.${logMsg} dealt ${damage} damage.`);
     }
 
     async function handleFaint(side) {
