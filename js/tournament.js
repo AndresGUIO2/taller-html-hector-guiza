@@ -33,9 +33,21 @@ const PokeTournament = (function() {
         return participants;
     }
 
+    function simulateNPCMatches() {
+        // Simple simulation: first one in pair wins if both are NPCs and active
+        for (let i = 0; i < participants.length; i += 2) {
+            const p1 = participants[i];
+            const p2 = participants[i+1];
+            if (!p1.isPlayer && !p2.isPlayer && p1.status === 'active' && p2.status === 'active') {
+                p2.status = 'defeated';
+            }
+        }
+    }
+
     return {
         initTournament,
         getBracket,
+        simulateNPCMatches,
         rounds
     };
 })();

@@ -79,11 +79,20 @@ document.addEventListener('DOMContentLoaded', () => {
     /**
      * Team management logic.
      */
-    function addToTeam(pokemon) {
+    async function addToTeam(pokemon) {
         if (playerTeam.length < 6) {
-            playerTeam.push(pokemon);
-            saveTeam();
-            PokemonUI.renderTeam(playerTeam, removeFromTeam);
+            // Fetch all possible moves for selection
+            PokemonUI.showMessage(`Fetching moves for ${pokemon.name}...`);
+            const moveUrls = pokemon.moves.map(m => m.move.url);
+            const allMoveDetails = await Promise.all(moveUrls.map(url => PokemonAPI.fetchMove(url)));
+            
+            PokemonUI.renderMoveSelection(pokemon, allMoveDetails, (selectedMoves) => {
+                pokemon.selectedMoves = selectedMoves;
+                playerTeam.push(pokemon);
+                saveTeam();
+                PokemonUI.renderTeam(playerTeam, removeFromTeam);
+                loadPage(0); // Go back to list
+            });
         } else {
             alert('Your team is full! (Max 6)');
         }
@@ -278,10 +287,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleVictory() {
         currentOpponent.status = 'defeated';
-        alert('Match won! All opponent Pokémon defeated. Advancing...');
+        
+        // Simulate other matches in the same round
+        PokeTournament.simulateNPCMatches();
+        
+        // Check if we need to advance to next round
+        const activeCount = tournamentParticipants.filter(p => p.status === 'active').length;
+        
+        if (activeCount === 1) {
+            alert('GLORY AWAITS! YOU ARE THE POKEMON TOURNAMENT CHAMPION!');
+            location.reload();
+            return;
+        }
+
+        alert('Match won! All opponent Pokémon defeated. The tournament advances...');
+        
+        // Advance winners: Remove defeated from participants list for next round logic
+        tournamentParticipants = tournamentParticipants.filter(p => p.status === 'active');
+        
         PokemonUI.renderBracket(tournamentParticipants);
         document.getElementById('battle-arena').classList.add('hidden');
         document.getElementById('tournament-screen').classList.remove('hidden');
+
+        // Add "Next Match" button to bracket view (handled in ui.js or dynamic here)
+        const view = document.getElementById('bracket-view');
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-primary';
+        nextBtn.id = 'proceed-to-next-match';
+        nextBtn.textContent = 'Begin Next Round';
+        nextBtn.style.marginTop = '2rem';
+        nextBtn.addEventListener('click', startNextMatch);
+        view.appendChild(nextBtn);
     }
 
     /**

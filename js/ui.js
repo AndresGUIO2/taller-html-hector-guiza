@@ -246,12 +246,63 @@ const PokemonUI = (function() {
         paginationBar.style.display = total <= limit ? 'none' : 'flex';
     }
 
+    function toggleMoveModal(show) {
+        const modal = document.getElementById('move-modal');
+        modal.style.display = show ? 'flex' : 'none';
+    }
+
+    function renderMoveSelection(pokemon, allMoves, onConfirm) {
+        document.getElementById('move-selection-pokemon-name').textContent = pokemon.name;
+        const list = document.getElementById('move-selection-list');
+        const confirmBtn = document.getElementById('confirm-moves-btn');
+        list.innerHTML = '';
+        
+        let selected = [];
+
+        allMoves.forEach(move => {
+            if (!move.power) return; // Only damaging moves for now
+            const card = document.createElement('div');
+            card.className = 'selectable-move';
+            card.innerHTML = `
+                <strong>${move.name}</strong>
+                <div class="move-meta">
+                    <span class="type-badge type-${move.type.name}">${move.type.name}</span>
+                    <span class="category-icon">${move.damage_class.name === 'physical' ? '⚔️' : '✨'}</span>
+                </div>
+                <span>PWR: ${move.power}</span>
+            `;
+            card.addEventListener('click', () => {
+                if (card.classList.contains('selected')) {
+                    card.classList.remove('selected');
+                    selected = selected.filter(m => m.name !== move.name);
+                } else if (selected.length < 4) {
+                    card.classList.add('selected');
+                    selected.push(move);
+                }
+                confirmBtn.disabled = selected.length !== 4;
+                confirmBtn.textContent = `Confirm Selection (${selected.length}/4)`;
+            });
+            list.appendChild(card);
+        });
+
+        const newConfirm = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+        newConfirm.addEventListener('click', () => {
+            onConfirm(selected);
+            toggleMoveModal(false);
+        });
+
+        toggleMoveModal(true);
+    }
+
     return {
         renderList,
         renderTeam,
         renderTurnBattle,
         renderBracket,
         toggleProfileModal,
+        toggleMoveModal,
+        renderMoveSelection,
         updateHP,
         addLog,
         renderPagination,
