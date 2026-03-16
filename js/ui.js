@@ -128,34 +128,53 @@ const PokemonUI = (function() {
     /**
      * Shows the tournament bracket.
      */
-    function renderBracket(participants) {
+    function renderBracket(participants, actionLabel, onAction) {
         const screen = document.getElementById('tournament-screen');
         const view = document.getElementById('bracket-view');
         screen.classList.remove('hidden');
         document.getElementById('selection-screen').classList.add('hidden');
+        document.getElementById('battle-arena').classList.add('hidden');
         
-        // Group participants into pairs for "Matches"
-        let bracketHTML = `<h2>Tournament Bracket</h2><div class="bracket-rounds">`;
+        let bracketHTML = `<h2>Tournament Bracket</h2>`;
         
-        for (let i = 0; i < participants.length; i += 2) {
-            const p1 = participants[i];
-            const p2 = participants[i+1];
-            
-            bracketHTML += `
-                <div class="match-bracket">
-                    <div class="match-participant ${p1.status}">
-                        ${p1.name} ${p1.status === 'defeated' ? '❌' : ''}
-                    </div>
-                    <div class="vs-label">VS</div>
-                    <div class="match-participant ${p2.status}">
-                        ${p2.name} ${p2.status === 'defeated' ? '❌' : ''}
-                    </div>
+        if (participants.length === 1) {
+             bracketHTML += `
+                <div class="champion-announcement">
+                    <h3>🏆 ${participants[0].name} is the CHAMPION! 🏆</h3>
+                    <button id="tournament-action-btn" class="btn-primary">New Tournament</button>
                 </div>
-            `;
+             `;
+        } else {
+            bracketHTML += `<div class="bracket-rounds">`;
+            for (let i = 0; i < participants.length; i += 2) {
+                const p1 = participants[i];
+                const p2 = participants[i+1];
+                if (!p2) break; // Should not happen in balanced bracket
+                
+                bracketHTML += `
+                    <div class="match-bracket">
+                        <div class="match-participant ${p1.status}">
+                            ${p1.name} ${p1.status === 'defeated' ? '❌' : ''}
+                        </div>
+                        <div class="vs-label">VS</div>
+                        <div class="match-participant ${p2.status}">
+                            ${p2.name} ${p2.status === 'defeated' ? '❌' : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            bracketHTML += `</div>`;
+            if (actionLabel && onAction) {
+                bracketHTML += `<button id="tournament-action-btn" class="btn-primary" style="margin-top:2rem">${actionLabel}</button>`;
+            }
         }
         
-        bracketHTML += `</div>`;
         view.innerHTML = bracketHTML;
+        
+        const actionBtn = document.getElementById('tournament-action-btn');
+        if (actionBtn && onAction) {
+            actionBtn.addEventListener('click', onAction);
+        }
     }
 
     function toggleProfileModal(show) {

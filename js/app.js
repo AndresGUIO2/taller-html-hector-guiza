@@ -141,9 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startTournamentBtn.addEventListener('click', async () => {
         PokemonUI.showMessage('Preparing the Tournament...');
         tournamentParticipants = await PokeTournament.initTournament(playerProfile, playerTeam);
-        PokemonUI.renderBracket(tournamentParticipants);
-        
-        startNextMatch();
+        PokemonUI.renderBracket(tournamentParticipants, 'Start First Match', startNextMatch);
     });
 
     function startNextMatch() {
@@ -325,36 +323,22 @@ document.addEventListener('DOMContentLoaded', () => {
         battleLocked = false;
         currentOpponent.status = 'defeated';
         
-        // Simulate other matches in the same round
+        // 1. Simulate NPC results for the rest of the current round
         PokeTournament.simulateNPCMatches();
         
-        // Check if we need to advance to next round
-        const activeCount = tournamentParticipants.filter(p => p.status === 'active').length;
-        
-        if (activeCount === 1) {
-            alert('GLORY AWAITS! YOU ARE THE POKEMON TOURNAMENT CHAMPION!');
-            location.reload();
-            return;
-        }
-
-        alert('Match won! All opponent Pokémon defeated. The tournament advances...');
-        
-        // Advance winners: Remove defeated from participants list for next round logic
-        tournamentParticipants = tournamentParticipants.filter(p => p.status === 'active');
-        
-        PokemonUI.renderBracket(tournamentParticipants);
-        document.getElementById('battle-arena').classList.add('hidden');
-        document.getElementById('tournament-screen').classList.remove('hidden');
-
-        // Add "Next Match" button to bracket view (handled in ui.js or dynamic here)
-        const view = document.getElementById('bracket-view');
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'btn-primary';
-        nextBtn.id = 'proceed-to-next-match';
-        nextBtn.textContent = 'Begin Next Round';
-        nextBtn.style.marginTop = '2rem';
-        nextBtn.addEventListener('click', startNextMatch);
-        view.appendChild(nextBtn);
+        // 2. Render results showing who won/lost
+        PokemonUI.renderBracket(tournamentParticipants, 'Prepare Next Round', () => {
+             // 3. Filter for next round only AFTER seeing results
+             tournamentParticipants = tournamentParticipants.filter(p => p.status === 'active');
+             
+             if (tournamentParticipants.length === 1) {
+                 // Final winner case (renderBracket handles 1 participant)
+                 PokemonUI.renderBracket(tournamentParticipants, 'New Tournament', () => location.reload());
+             } else {
+                 // Show new pairings
+                 PokemonUI.renderBracket(tournamentParticipants, 'Start Next Match', startNextMatch);
+             }
+        });
     }
 
     /**
