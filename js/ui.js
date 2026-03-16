@@ -258,9 +258,14 @@ const PokemonUI = (function() {
     function renderMoveSelection(pokemon, allMoves, onConfirm) {
         document.getElementById('move-selection-pokemon-name').textContent = pokemon.name;
         const list = document.getElementById('move-selection-list');
-        const confirmBtn = document.getElementById('confirm-moves-btn');
-        list.innerHTML = '';
+        let confirmBtn = document.getElementById('confirm-moves-btn');
         
+        // Clone to clear previous listeners
+        const newConfirm = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+        confirmBtn = newConfirm; 
+        
+        list.innerHTML = '';
         let selected = [];
 
         allMoves.forEach(move => {
@@ -289,9 +294,7 @@ const PokemonUI = (function() {
             list.appendChild(card);
         });
 
-        const newConfirm = confirmBtn.cloneNode(true);
-        confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
-        newConfirm.addEventListener('click', () => {
+        confirmBtn.addEventListener('click', () => {
             onConfirm(selected);
             toggleMoveModal(false);
         });
