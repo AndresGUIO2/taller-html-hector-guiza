@@ -117,6 +117,13 @@ header h1 {
     flex-direction: column;
 }
 
+#team-slots {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    padding-right: 0.5rem;
+}
+
 #start-tournament-btn {
     margin-top: auto;
     background: linear-gradient(135deg, var(--secondary) 0%, #d97706 100%);
@@ -144,6 +151,10 @@ header h1 {
     cursor: not-allowed;
     opacity: 0.5;
 }
+
+#team-slots::-webkit-scrollbar { width: 4px; }
+#team-slots::-webkit-scrollbar-track { background: transparent; }
+#team-slots::-webkit-scrollbar-thumb { background: var(--glass); border-radius: 10px; }
 
 .team-slot {
     background: rgba(255,255,255,0.03);
