@@ -307,7 +307,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 PokemonUI.showMessage(`Sending out ${battleState[side].team[nextIndex].name}...`);
                 await loadNewPokemon(side, nextIndex);
                 renderActiveArena();
-                battleState.turn = 'player'; // Reset turn to player for simplicity after any faint
+                battleState.turn = 'player';
+                battleLocked = false;
+                PokemonUI.toggleMoveButtons(false);
             }, 2000);
         } else {
             if (side === 'opponent') {
@@ -320,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleVictory() {
+        battleLocked = false;
         currentOpponent.status = 'defeated';
         
         // Simulate other matches in the same round
