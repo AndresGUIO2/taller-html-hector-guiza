@@ -62,15 +62,19 @@ const PokemonAPI = (function() {
     async function fetchMove(url) {
         try {
             const response = await fetch(url);
-            return await response.json();
+            const data = await response.json();
+            // Default power for damaging moves that lack it in PokéAPI
+            if (!data.power && data.damage_class?.name !== 'status') {
+                data.power = 40;
+            }
+            return data;
         } catch {
-            return { name: 'Pound', power: 40 };
+            return { name: 'Pound', power: 40, type: { name: 'normal' }, damage_class: { name: 'physical' } };
         }
     }
 
     /**
      * Attempts to load the player profile from a local file.
-     * @returns {Promise<Object|null>} Profile or null if not found.
      */
     async function fetchProfile() {
         try {
@@ -86,6 +90,7 @@ const PokemonAPI = (function() {
         fetchList,
         fetchDetails,
         fetchMovesForPokemon,
+        fetchMove,
         fetchProfile
     };
 })();
