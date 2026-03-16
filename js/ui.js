@@ -62,22 +62,35 @@ const PokemonUI = (function() {
             <div class="battle-arena-main">
                 <div class="fighter player">
                     <img src="${playerPoke.sprites.other['official-artwork'].front_default}" alt="${playerPoke.name}">
-                    <p class="name">${playerPoke.name}</p>
-                    <div class="hp-bar"><div id="player-hp" class="hp-fill"></div></div>
+                    <div class="info">
+                        <p class="name">${playerPoke.name}</p>
+                        <div class="hp-container">
+                            <div class="hp-bar"><div id="player-hp" class="hp-fill"></div></div>
+                            <span id="player-hp-text" class="hp-values">---/---</span>
+                        </div>
+                    </div>
                 </div>
+                
                 <div class="vs">VS</div>
+                
                 <div class="fighter opponent">
                     <img src="${opponentPoke.sprites.other['official-artwork'].front_default}" alt="${opponentPoke.name}">
-                    <p class="name">${opponentPoke.name}</p>
-                    <div class="hp-bar"><div id="opponent-hp" class="hp-fill"></div></div>
+                    <div class="info">
+                        <p class="name">${opponentPoke.name}</p>
+                        <div class="hp-container">
+                            <div class="hp-bar"><div id="opponent-hp" class="hp-fill"></div></div>
+                            <span id="opponent-hp-text" class="hp-values">---/---</span>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div id="battle-controls" class="battle-controls">
-                <p>Choose a move:</p>
+                <h3>Choose your Move</h3>
                 <div class="moves-grid">
                     ${playerPoke.selectedMoves.map((m, i) => `
                         <button class="move-btn" data-index="${i}">
-                            ${m.name}<br><small>Power: ${m.power || '---'}</small>
+                            <strong>${m.name}</strong>
+                            <span class="power">PWR: ${m.power || 40}</span>
                         </button>
                     `).join('')}
                 </div>
@@ -103,11 +116,22 @@ const PokemonUI = (function() {
         screen.classList.remove('hidden');
         document.getElementById('selection-screen').classList.add('hidden');
         
+        // Split participants into groups (initial Rounds of 16 dummy visualization)
+        // Note: For a real 16-bracket we'd need rounds logic, but here we just show them grouped.
         view.innerHTML = `
-            <h2>Tournament Bracket</h2>
+            <h2>Tournament Progress</h2>
             <div class="bracket-rounds">
                 <div class="round">
-                    ${participants.map(p => `
+                    <p>Champions</p>
+                    ${participants.slice(0, 8).map(p => `
+                        <div class="match-participant ${p.status}">
+                            ${p.name}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="round">
+                    <p>Contenders</p>
+                    ${participants.slice(8).map(p => `
                         <div class="match-participant ${p.status}">
                             ${p.name}
                         </div>
@@ -123,9 +147,15 @@ const PokemonUI = (function() {
 
     function updateHP(target, current, max) {
         const bar = document.getElementById(`${target}-hp`);
+        const text = document.getElementById(`${target}-hp-text`);
         const percent = Math.max(0, (current / max) * 100);
+        
         bar.style.width = `${percent}%`;
-        if (percent < 20) bar.style.background = '#ff0000';
+        text.textContent = `${current}/${max} HP`;
+
+        if (percent > 50) bar.style.background = 'linear-gradient(90deg, #22c55e, #4ade80)';
+        else if (percent > 20) bar.style.background = 'linear-gradient(90deg, #eab308, #fde047)';
+        else bar.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
     }
 
     function addLog(msg) {
