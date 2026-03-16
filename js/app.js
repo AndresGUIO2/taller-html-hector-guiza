@@ -42,10 +42,18 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     async function init() {
         const storedProfile = localStorage.getItem('pokeProfile');
+        const storedTeam = localStorage.getItem('pokeTeam');
+
         if (storedProfile) {
             playerProfile = JSON.parse(storedProfile);
             PokemonUI.toggleProfileModal(false);
             PokemonUI.renderProfile(playerProfile);
+            
+            if (storedTeam) {
+                playerTeam = JSON.parse(storedTeam);
+                PokemonUI.renderTeam(playerTeam, removeFromTeam);
+            }
+            
             loadPage(0);
         } else {
             PokemonUI.toggleProfileModal(true);
@@ -74,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function addToTeam(pokemon) {
         if (playerTeam.length < 6) {
             playerTeam.push(pokemon);
+            saveTeam();
             PokemonUI.renderTeam(playerTeam, removeFromTeam);
         } else {
             alert('Your team is full! (Max 6)');
@@ -82,7 +91,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function removeFromTeam(index) {
         playerTeam.splice(index, 1);
+        saveTeam();
         PokemonUI.renderTeam(playerTeam, removeFromTeam);
+    }
+
+    function saveTeam() {
+        localStorage.setItem('pokeTeam', JSON.stringify(playerTeam));
     }
 
     /**

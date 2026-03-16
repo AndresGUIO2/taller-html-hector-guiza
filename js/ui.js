@@ -116,29 +116,28 @@ const PokemonUI = (function() {
         screen.classList.remove('hidden');
         document.getElementById('selection-screen').classList.add('hidden');
         
-        // Split participants into groups (initial Rounds of 16 dummy visualization)
-        // Note: For a real 16-bracket we'd need rounds logic, but here we just show them grouped.
-        view.innerHTML = `
-            <h2>Tournament Progress</h2>
-            <div class="bracket-rounds">
-                <div class="round">
-                    <p>Champions</p>
-                    ${participants.slice(0, 8).map(p => `
-                        <div class="match-participant ${p.status}">
-                            ${p.name}
-                        </div>
-                    `).join('')}
+        // Group participants into pairs for "Matches"
+        let bracketHTML = `<h2>Tournament Bracket</h2><div class="bracket-rounds">`;
+        
+        for (let i = 0; i < participants.length; i += 2) {
+            const p1 = participants[i];
+            const p2 = participants[i+1];
+            
+            bracketHTML += `
+                <div class="match-bracket">
+                    <div class="match-participant ${p1.status}">
+                        ${p1.name} ${p1.status === 'defeated' ? '❌' : ''}
+                    </div>
+                    <div class="vs-label">VS</div>
+                    <div class="match-participant ${p2.status}">
+                        ${p2.name} ${p2.status === 'defeated' ? '❌' : ''}
+                    </div>
                 </div>
-                <div class="round">
-                    <p>Contenders</p>
-                    ${participants.slice(8).map(p => `
-                        <div class="match-participant ${p.status}">
-                            ${p.name}
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
+            `;
+        }
+        
+        bracketHTML += `</div>`;
+        view.innerHTML = bracketHTML;
     }
 
     function toggleProfileModal(show) {
