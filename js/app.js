@@ -145,11 +145,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function startNextMatch() {
-        // Find next active opponent
-        currentOpponent = tournamentParticipants.find(p => !p.isPlayer && p.status === 'active');
+        // Find player's current position in active participants
+        const playerIndex = tournamentParticipants.findIndex(p => p.isPlayer);
+        
+        // In a bracket, pairs are (0,1), (2,3), etc.
+        // If player is at 0, opponent is 1. If player is at 1, opponent is 0.
+        const opponentIndex = (playerIndex % 2 === 0) ? playerIndex + 1 : playerIndex - 1;
+        currentOpponent = tournamentParticipants[opponentIndex];
         
         if (!currentOpponent) {
-            alert('CONGRATULATIONS! YOU ARE THE CHAMPION!');
+            console.error('Could not find opponent for player in current bracket.');
             return;
         }
 
