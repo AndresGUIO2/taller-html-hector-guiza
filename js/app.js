@@ -82,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
     async function addToTeam(pokemon) {
         if (playerTeam.length < 6) {
             // Fetch all possible moves for selection
-            PokemonUI.showMessage(`Fetching moves for ${pokemon.name}...`);
             const moveUrls = pokemon.moves.map(m => m.move.url);
             const allMoveDetails = await Promise.all(moveUrls.map(url => PokemonAPI.fetchMove(url)));
             
@@ -106,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function editMoves(index) {
         const pokemon = playerTeam[index];
-        PokemonUI.showMessage(`Fetching moves for ${pokemon.name}...`);
         
         const moveUrls = pokemon.moves.map(m => m.move.url);
         const allMoveDetails = await Promise.all(moveUrls.map(url => PokemonAPI.fetchMove(url)));
