@@ -117,6 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             PokemonUI.renderTurnBattle(p1WithMoves, p2WithMoves, executeTurn);
+            PokemonUI.updateHP('player', battleState.player.hp, battleState.player.maxHp);
+            PokemonUI.updateHP('opponent', battleState.opponent.hp, battleState.opponent.maxHp);
             PokemonUI.addLog(`Match started: ${p1.name} vs ${p2.name}`);
         } catch (error) {
             console.error('Error starting battle:', error);
