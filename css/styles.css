@@ -8,6 +8,14 @@
     --text-gray: #94a3b8;
     --glass: rgba(255, 255, 255, 0.05);
     --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    
+    /* Type Colors */
+    --clr-normal: #A8A77A; --clr-fire: #EE8130; --clr-water: #6390F0;
+    --clr-electric: #F7D02C; --clr-grass: #7AC74C; --clr-ice: #96D9D6;
+    --clr-fighting: #C22E28; --clr-poison: #A33EA1; --clr-ground: #E2BF65;
+    --clr-flying: #A98FF3; --clr-psychic: #F95587; --clr-bug: #A6B91A;
+    --clr-rock: #B6A136; --clr-ghost: #735797; --clr-dragon: #6F35FC;
+    --clr-dark: #705746; --clr-steel: #B7B7CE; --clr-fairy: #D685AD;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -164,8 +172,48 @@ header h1 {
     border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.8rem;
 }
+
+/* Type Badges */
+.type-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: white;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+    display: inline-block;
+}
+
+.type-normal { background: var(--clr-normal); }
+.type-fire { background: var(--clr-fire); }
+.type-water { background: var(--clr-water); }
+.type-electric { background: var(--clr-electric); }
+.type-grass { background: var(--clr-grass); }
+.type-ice { background: var(--clr-ice); }
+.type-fighting { background: var(--clr-fighting); }
+.type-poison { background: var(--clr-poison); }
+.type-ground { background: var(--clr-ground); }
+.type-flying { background: var(--clr-flying); }
+.type-psychic { background: var(--clr-psychic); }
+.type-bug { background: var(--clr-bug); }
+.type-rock { background: var(--clr-rock); }
+.type-ghost { background: var(--clr-ghost); }
+.type-dragon { background: var(--clr-dragon); }
+.type-dark { background: var(--clr-dark); }
+.type-steel { background: var(--clr-steel); }
+.type-fairy { background: var(--clr-fairy); }
+
+.poke-types {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin-top: 0.5rem;
+}
+
+.team-slot .poke-types { justify-content: flex-start; margin-top: 0; transform: scale(0.9); }
 
 /* Pokemon Cards */
 .grid-list {
@@ -376,6 +424,24 @@ header h1 {
     font-size: 1.2rem;
     font-weight: 900;
     color: var(--secondary);
+}
+
+.move-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.category-icon {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 50%;
 }
 
 .battle-log {

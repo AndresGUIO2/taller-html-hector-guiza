@@ -24,6 +24,9 @@ const PokemonUI = (function() {
             card.innerHTML = `
                 <img src="${p.sprites.other['official-artwork'].front_default}" alt="${p.name}">
                 <h3>${p.name}</h3>
+                <div class="poke-types">
+                    ${p.types.map(t => `<span class="type-badge type-${t.type.name}">${t.type.name}</span>`).join('')}
+                </div>
                 <button class="btn-add-team" data-id="${p.id}">Add to Team</button>
             `;
             card.querySelector('.btn-add-team').addEventListener('click', () => onAddToTeam(p));
@@ -41,7 +44,12 @@ const PokemonUI = (function() {
             slot.className = 'team-slot';
             slot.innerHTML = `
                 <img src="${p.sprites.front_default}" alt="${p.name}">
-                <span>${p.name}</span>
+                <div class="slot-info">
+                    <span>${p.name}</span>
+                    <div class="poke-types">
+                        ${p.types.map(t => `<span class="type-badge type-${t.type.name}">${t.type.name}</span>`).join('')}
+                    </div>
+                </div>
                 <button class="btn-remove" data-index="${index}">&times;</button>
             `;
             slot.querySelector('.btn-remove').addEventListener('click', () => onRemove(index));
@@ -90,6 +98,12 @@ const PokemonUI = (function() {
                     ${playerPoke.selectedMoves.map((m, i) => `
                         <button class="move-btn" data-index="${i}">
                             <strong>${m.name}</strong>
+                            <div class="move-meta">
+                                <span class="type-badge type-${m.type.name}">${m.type.name}</span>
+                                <span class="category-icon" title="${m.damage_class.name}">
+                                    ${m.damage_class.name === 'physical' ? '⚔️' : '✨'}
+                                </span>
+                            </div>
                             <span class="power">PWR: ${m.power || 40}</span>
                         </button>
                     `).join('')}
